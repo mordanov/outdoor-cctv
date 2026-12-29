@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "CCTV for parents village house"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi>=0.115",
+    "fastapi>=0.168.5",
     "uvicorn[standard]>=0.32",
     "pydantic-settings>=2.7",
     "sqlalchemy[asyncio]>=2.0.36",
