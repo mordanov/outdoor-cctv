@@ -1,0 +1,14 @@
+# Add to the `sites:` list in the infra sites.yaml.
+# The id is also the file prefix of the nginx templates.
+- id: my-app  # kebab-case; the infra renders nginx/templates/<id>-*.conf.template
+  priority: 100  # choose a free number; lower renders first
+  cert_label: my-app
+  domain:
+    primary_var: MY_APP_PRIMARY_DOMAIN
+    server_names_var: MY_APP_SERVER_NAMES
+  db:
+    db_var: MY_APP_POSTGRES_DB
+    user_var: MY_APP_POSTGRES_USER
+    password_var: MY_APP_POSTGRES_PASSWORD
+  health_path: /health
+  compose_services: [my-app]

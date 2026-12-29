@@ -1,0 +1,18 @@
+# Served until the certificate exists. Keeps the ACME challenge location.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${MY_APP_SERVER_NAMES};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        client_max_body_size 5m;
+        set $my_app_upstream http://my-app:8000;
+        proxy_pass $my_app_upstream;
+        include /etc/nginx/snippets/proxy-common.conf;
+        proxy_read_timeout 60s;
+    }
+}

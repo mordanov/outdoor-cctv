@@ -1,0 +1,48 @@
+# Add to the infra docker-compose.yaml. Required variables in the infra .env (names only):
+#   MY_APP_IMAGE_TAG                     set by the deploy script to sha-<commit>
+#   MY_APP_SECRET_KEY                    required
+#   MY_APP_POSTGRES_DB / _USER / _PASSWORD   required, the password has no default; db-password-sync creates the role and database
+services:
+  my-app:
+    image: ghcr.io/<owner>/my-app:${MY_APP_IMAGE_TAG:?set MY_APP_IMAGE_TAG}
+    restart: unless-stopped
+    environment: &my_app_env
+      ENVIRONMENT: production
+      SECRET_KEY: ${MY_APP_SECRET_KEY:?set MY_APP_SECRET_KEY}
+      DATABASE_URL: postgresql+asyncpg://${MY_APP_POSTGRES_USER:?}:${MY_APP_POSTGRES_PASSWORD:?}@recipes-db:5432/${MY_APP_POSTGRES_DB:?}
+    expose:
+      - "8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    depends_on:
+      recipes-db:
+        condition: service_healthy
+      db-password-sync:
+        condition: service_completed_successfully
+      my-app-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  my-app-migrate:
+    image: ghcr.io/<owner>/my-app:${MY_APP_IMAGE_TAG:?set MY_APP_IMAGE_TAG}
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    environment: *my_app_env
+    depends_on:
+      recipes-db:
+        condition: service_healthy
+      db-password-sync:
+        condition: service_completed_successfully
