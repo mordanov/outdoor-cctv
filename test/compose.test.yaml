@@ -1,0 +1,16 @@
+# Test override: Frigate joins the emulator network (10.20.0.0/24, Frigate 10.20.0.10).
+# Run: docker compose --env-file test/.env -f compose.yaml -f test/compose.test.yaml up -d
+services:
+  frigate:
+    environment:
+      FRIGATE_RTSP_USER: ${FRIGATE_RTSP_USER}
+      FRIGATE_RTSP_PASSWORD: ${CAMERA_PASSWORD}
+    volumes:
+      - ./test/config:/config
+      - ./test/media:/media/frigate
+networks:
+  cctv:
+    name: cctv-emulator
+    external: true
+    driver: !reset null
+    ipam: !reset null

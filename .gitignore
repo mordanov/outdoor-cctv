@@ -1,28 +1,24 @@
-# Secrets (D-42)
 .env
 .env.*
 !.env.example
+*.secret
+secrets/
+**/secrets/
+config/frigate.db
+config/frigate.db-shm
+config/frigate.db-wal
+config/.timeline
+config/model_cache/
+storage/
+recordings/
+exports/
+*.log
 *.pem
 *.key
-*.keystore
-*.jks
-credentials.json
-*.session
-
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-dist/
-build/
-*.egg-info/
-
-# Editors and OS
 .idea/
 .vscode/
 .DS_Store
+test/media/
+test/config/*
+test/config/.*
+!test/config/config.yml

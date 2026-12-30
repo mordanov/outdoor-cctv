@@ -1,0 +1,35 @@
+# Pilot config: camera_1 only. Add camera_2..4 after the checks in docs/02 section 6.1 pass.
+mqtt:
+  enabled: false
+
+tls:
+  enabled: false
+
+record:
+  enabled: true
+  continuous:
+    days: 0
+  motion:
+    days: 7
+
+snapshots:
+  enabled: false
+
+cameras:
+  camera_1:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: "rtsp://frigate:{FRIGATE_RTSP_PASSWORD}@192.168.50.101:554/cam/realmonitor?channel=1&subtype=0"
+          roles:
+            - record
+        - path: "rtsp://frigate:{FRIGATE_RTSP_PASSWORD}@192.168.50.101:554/cam/realmonitor?channel=1&subtype=1"
+          roles:
+            - detect
+    detect:
+      enabled: false
+      width: 640
+      height: 360
+      fps: 5
+    motion:
+      enabled: true

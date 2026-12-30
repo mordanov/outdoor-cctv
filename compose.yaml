@@ -1,0 +1,37 @@
+services:
+  frigate:
+    container_name: frigate
+    image: ${FRIGATE_IMAGE:?set FRIGATE_IMAGE in .env}
+    restart: unless-stopped
+    stop_grace_period: 30s
+    shm_size: "512mb"
+
+    environment:
+      TZ: ${TZ:-UTC}
+      FRIGATE_RTSP_PASSWORD: ${CAMERA_PASSWORD:?set CAMERA_PASSWORD in .env}
+
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./config:/config
+      - ${FRIGATE_MEDIA_DIR:?set FRIGATE_MEDIA_DIR in .env}:/media/frigate
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 536870912
+
+    # Host nginx: publish the authenticated port on loopback only.
+    # Containerized proxy: replace this with a network join, after review.
+    ports:
+      - "127.0.0.1:8971:8971"
+
+    networks:
+      cctv:
+        ipv4_address: 10.20.0.10
+
+networks:
+  cctv:
+    name: cctv-network
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.20.0.0/24

@@ -1,0 +1,39 @@
+# Copy to /etc/swanctl/conf.d/istobensk.conf. No secrets here.
+# The PSK goes in /etc/swanctl/conf.d/istobensk-secrets.conf (root:root, 0600), outside Git:
+#
+#   secrets {
+#       ike-istobensk {
+#           id-1 = nvr.miveralta.ru
+#           id-2 = istobensk-gateway
+#           secret = "<PSK, entered locally>"
+#       }
+#   }
+connections {
+    istobensk {
+        version = 2
+        local_addrs = 204.168.164.33
+        remote_addrs = %any
+        proposals = aes256-sha256-modp2048
+
+        local {
+            auth = psk
+            id = nvr.miveralta.ru
+        }
+
+        remote {
+            auth = psk
+            id = istobensk-gateway
+        }
+
+        children {
+            cameras {
+                local_ts = 10.20.0.0/24
+                remote_ts = 192.168.50.0/24
+                esp_proposals = aes256-sha256-modp2048
+                dpd_action = clear
+            }
+        }
+
+        dpd_delay = 30s
+    }
+}
