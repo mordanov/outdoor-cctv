@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: No secrets or runtime files tracked
+        run: |
+          bad=$(git ls-files | grep -E '(^|/)(\.env|\.jwt_secret|[^/]*\.db|[^/]*\.pem|[^/]*\.key)$|(^|/)(secrets|recordings|storage)/' || true)
+          [ -z "$bad" ] || { echo "Tracked files that must not be in Git:"; echo "$bad"; exit 1; }
+
+      - name: Compose files are valid
+        run: |
+          docker compose --env-file .env.example config -q
+          docker compose --env-file .env.example -f compose.yaml -f test/compose.test.yaml config -q
+
+      - name: Shell scripts pass shellcheck
+        run: shellcheck -S warning scripts/*.sh
+
+      - name: Frigate accepts the configs
+        run: |
+          image=$(grep '^FRIGATE_IMAGE=' .env.example | cut -d= -f2-)
+          for f in config/config.yml test/config/config.yml; do
+            docker run --rm -e FRIGATE_RTSP_USER=u -e FRIGATE_RTSP_PASSWORD=x \
+              -v "$PWD/$f:/c.yml:ro" --entrypoint python3 "$image" \
+              -c "from frigate.config import FrigateConfig; FrigateConfig.parse_yaml(open('/c.yml').read())"
+          done
